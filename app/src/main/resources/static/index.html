@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Minimización de Autómatas
+    </title>
+
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>
+            Minimización de Autómatas
+        </h1>
+
+        <p>
+            Conversión AFND → AFD → Minimización
+            y verificación experimental
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="section-title">
+            Configuración del Autómata
+        </h2>
+
+        <div class="setup-section">
+
+            <label>
+                Seleccionar:
+            </label>
+
+            <select id="automataSelect">
+
+                <option value="iot">
+                    Dispositivo IoT
+                </option>
+
+                <option value="genetica">
+                    Secuencia ADN
+                </option>
+
+                <option value="ecommerce">
+                    E-commerce
+                </option>
+
+            </select>
+
+            <button onclick="ejecutarPruebas()">
+                Ejecutar 20 Cadenas
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2 class="section-title">
+            Probar Cadena Manual
+        </h2>
+
+        <div class="setup-section">
+
+            <div style="width:100%;">
+
+    <input
+            type="text"
+            id="cadenaManual"
+            placeholder="Ingrese una cadena"
+    >
+
+    <div id="ejemplosCadena"
+         style="
+            margin-top:10px;
+            font-size:14px;
+            color:#6b7280;
+         ">
+
+    </div>
+
+</div>
+
+            <button onclick="probarCadenaManual()">
+                Verificar Cadena
+            </button>
+
+        </div>
+
+        <div id="resultadoManual">
+
+        </div>
+
+    </div>
+
+    <div class="card"
+         id="resultadosArea"
+         style="display:none;">
+
+        <h2 class="section-title">
+            Resultados de las 20 cadenas
+        </h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>Cadena</th>
+
+                    <th>Tipo</th>
+
+                    <th>AFND</th>
+
+                    <th>AFD</th>
+
+                    <th>AFD Minimizado</th>
+
+                    <th>Equivalencia</th>
+
+                </tr>
+
+                </thead>
+
+                <tbody id="tablaResultados">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

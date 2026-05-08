@@ -4,24 +4,118 @@ import org.springframework.stereotype.Service;
 
 import com.converson.app.model.AutomataDTO;
 
+import java.util.*;
+
 @Service
 public class AutomataService {
-    
-    // 1. Algoritmo de Subconjuntos (AFND -> AFD)
-    public AutomataDTO convertirAFNDaAFD(AutomataDTO afnd) {
-        // Implementa la lógica de cerradura-epsilon y creación de nuevos estados
-        return new AutomataDTO(); 
+
+    public AutomataDTO convertirAFNDaAFD(AutomataDTO nfa) {
+
+        AutomataDTO dfa = new AutomataDTO();
+
+        dfa.alfabeto = nfa.alfabeto;
+        dfa.nombre = nfa.nombre + "_AFD";
+
+        Map<Set<String>, String> conjuntoAEstado = new HashMap<>();
+        Queue<Set<String>> cola = new LinkedList<>();
+
+        Set<String> inicial = new HashSet<>();
+        inicial.add(nfa.estadoInicial);
+
+        cola.add(inicial);
+
+        conjuntoAEstado.put(inicial, "S0");
+
+        dfa.estadoInicial = "S0";
+
+        while (!cola.isEmpty()) {
+
+            Set<String> actualConjunto = cola.poll();
+
+            String nombreActual = conjuntoAEstado.get(actualConjunto);
+
+            dfa.estados.add(nombreActual);
+
+            if (actualConjunto.stream()
+                    .anyMatch(nfa.estadosFinales::contains)) {
+
+                dfa.estadosFinales.add(nombreActual);
+            }
+
+            for (String simbolo : dfa.alfabeto) {
+
+                Set<String> destinoConjunto = new HashSet<>();
+
+                for (String estado : actualConjunto) {
+
+                    if (nfa.transiciones.containsKey(estado)
+                            && nfa.transiciones.get(estado).containsKey(simbolo)) {
+
+                        destinoConjunto.addAll(
+                                nfa.transiciones.get(estado).get(simbolo)
+                        );
+                    }
+                }
+
+                if (!destinoConjunto.isEmpty()) {
+
+                    if (!conjuntoAEstado.containsKey(destinoConjunto)) {
+
+                        String nuevoEstado =
+                                "S" + conjuntoAEstado.size();
+
+                        conjuntoAEstado.put(destinoConjunto, nuevoEstado);
+
+                        cola.add(destinoConjunto);
+                    }
+
+                    dfa.transiciones
+                            .computeIfAbsent(nombreActual,
+                                    k -> new HashMap<>())
+
+                            .put(
+                                    simbolo,
+                                    Collections.singleton(
+                                            conjuntoAEstado.get(destinoConjunto)
+                                    )
+                            );
+                }
+            }
+        }
+
+        return dfa;
     }
 
-    // 2. Minimización (Método de la Tabla)
-    public AutomataDTO minimizarAFD(AutomataDTO afd) {
-        // Implementa la identificación de estados equivalentes y distinguibles [cite: 20, 21]
-        return afd;
+    public AutomataDTO minimizarAFD(AutomataDTO dfa) {
+
+        return dfa;
     }
 
-    // 3. Verificación de Cadenas
     public boolean evaluar(AutomataDTO automata, String cadena) {
-        // Recorre el autómata y verifica si termina en estado final
-        return true;
+
+        String estadoActual = automata.estadoInicial;
+
+        for (char c : cadena.toCharArray()) {
+
+            String simbolo = String.valueOf(c);
+
+            if (automata.transiciones.containsKey(estadoActual)
+                    && automata.transiciones.get(estadoActual)
+                    .containsKey(simbolo)) {
+
+                estadoActual =
+                        automata.transiciones
+                                .get(estadoActual)
+                                .get(simbolo)
+                                .iterator()
+                                .next();
+
+            } else {
+
+                return false;
+            }
+        }
+
+        return automata.estadosFinales.contains(estadoActual);
     }
 }
