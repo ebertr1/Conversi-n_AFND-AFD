@@ -1,160 +1,192 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minimización de Autómatas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #0f1117;
+      --surface: #171b26;
+      --card:    #1e2333;
+      --border:  #2a3045;
+      --accent:  #4f7cff;
+      --accent2: #00d9a3;
+      --danger:  #ff4d6a;
+      --text:    #e8ecf4;
+      --muted:   #6b7799;
+      --mono:    'JetBrains Mono', monospace;
+      --sans:    'Syne', sans-serif;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; padding:32px 20px; }
+    .container { max-width:1200px; margin:auto; }
 
-    <meta charset="UTF-8">
+    header { text-align:center; margin-bottom:40px; }
+    header h1 { font-size:clamp(28px,4vw,48px); font-weight:700; letter-spacing:-1px; }
+    header h1 span { color:var(--accent); }
+    header p { color:var(--muted); font-family:var(--mono); font-size:14px; margin-top:8px; }
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    .tabs { display:flex; gap:4px; background:var(--surface); padding:6px; border-radius:14px; margin-bottom:28px; flex-wrap:wrap; }
+    .tab { flex:1; min-width:120px; padding:10px 16px; border:none; border-radius:10px; background:transparent;
+           color:var(--muted); font-family:var(--mono); font-size:13px; cursor:pointer; transition:.2s; }
+    .tab.active { background:var(--card); color:var(--text); font-weight:500; }
 
-    <title>
-        Minimización de Autómatas
-    </title>
+    .panel { display:none; } .panel.active { display:block; }
 
-    <link rel="stylesheet" href="styles.css">
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:20px; }
+    .card h2 { font-size:18px; font-weight:600; margin-bottom:16px; }
 
+    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+    label { font-family:var(--mono); font-size:13px; color:var(--muted); min-width:90px; }
+
+    select, input[type=text] {
+      flex:1; min-width:200px; padding:10px 14px; background:var(--surface); border:1px solid var(--border);
+      border-radius:10px; color:var(--text); font-family:var(--mono); font-size:13px;
+    }
+    select:focus, input:focus { outline:none; border-color:var(--accent); }
+
+    button { padding:10px 20px; border:1px solid var(--border); border-radius:10px; background:transparent;
+             color:var(--text); font-family:var(--mono); font-size:13px; cursor:pointer; transition:.2s; }
+    button:hover { background:var(--surface); border-color:var(--accent); }
+    .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+    .btn-primary:hover { opacity:.85; background:var(--accent); }
+
+    .metric-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin-bottom:20px; }
+    .metric { background:var(--surface); border-radius:12px; padding:14px 16px; }
+    .metric-val { font-size:26px; font-weight:700; color:var(--text); font-family:var(--mono); }
+    .metric-lbl { font-size:11px; color:var(--muted); margin-top:4px; font-family:var(--mono); }
+
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:13px; }
+    thead tr { background:var(--surface); }
+    th { padding:10px 14px; text-align:left; color:var(--muted); font-size:11px; letter-spacing:.05em;
+         border-bottom:1px solid var(--border); font-weight:500; }
+    td { padding:10px 14px; border-bottom:1px solid var(--border); }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr:hover { background:var(--surface); }
+
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; font-family:var(--mono); }
+    .ok  { background:#00d9a322; color:var(--accent2); }
+    .fail{ background:#ff4d6a22; color:var(--danger); }
+    .info{ background:#4f7cff22; color:var(--accent); }
+    .warn{ background:#ffb03622; color:#ffb036; }
+
+    .chip { display:inline-block; padding:2px 8px; border:1px solid var(--border); border-radius:999px;
+            font-size:12px; font-family:var(--mono); color:var(--muted); margin:2px; }
+    .chip.final { border-color:var(--accent2); color:var(--accent2); }
+
+    pre { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px;
+          font-family:var(--mono); font-size:12px; color:var(--muted); overflow-x:auto; line-height:1.7; }
+    code { font-family:var(--mono); font-size:12px; color:var(--accent2); }
+
+    .spinner { display:inline-block; width:14px; height:14px; border:2px solid var(--border);
+               border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; vertical-align:-3px; margin-right:6px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    .sep { height:1px; background:var(--border); margin:16px 0; }
+    .note { font-size:13px; color:var(--muted); font-family:var(--mono); margin-bottom:14px; }
+    .eq-mark { color:var(--danger); font-weight:600; }
+    .eq-ok   { color:var(--accent2); font-weight:600; }
+  </style>
 </head>
-
 <body>
-
 <div class="container">
 
-    <div class="header">
+  <header>
+    <h1>Autómatas <span>Minimizados</span></h1>
+    <p>AFND → AFD (subconjuntos) → AFD Minimizado · Verificación experimental</p>
+  </header>
 
-        <h1>
-            Minimización de Autómatas
-        </h1>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('config')">Configurar</button>
+    <button class="tab" onclick="showTab('pruebas')">20 Cadenas</button>
+    <button class="tab" onclick="showTab('manual')">Manual</button>
+    <button class="tab" onclick="showTab('minimizacion')">Minimización</button>
+  </div>
 
-        <p>
-            Conversión AFND → AFD → Minimización
-            y verificación experimental
-        </p>
-
-    </div>
-
+  <!-- ── CONFIGURAR ── -->
+  <div class="panel active" id="panel-config">
     <div class="card">
-
-        <h2 class="section-title">
-            Configuración del Autómata
-        </h2>
-
-        <div class="setup-section">
-
-            <label>
-                Seleccionar:
-            </label>
-
-            <select id="automataSelect">
-
-                <option value="iot">
-                    Dispositivo IoT
-                </option>
-
-                <option value="genetica">
-                    Secuencia ADN
-                </option>
-
-                <option value="ecommerce">
-                    E-commerce
-                </option>
-
-            </select>
-
-            <button onclick="ejecutarPruebas()">
-                Ejecutar 20 Cadenas
-            </button>
-
-        </div>
-
+      <h2>Autómata</h2>
+      <div class="row">
+        <label>Seleccionar</label>
+        <select id="selAut" onchange="onChangeAut()">
+          <option value="iot">IoT — Protocolo sensor</option>
+          <option value="genetica">Genética — Secuencia ADN</option>
+          <option value="ecommerce">E-commerce — Flujo compra</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>Backend</label>
+        <input type="text" id="backendUrl" value="http://localhost:8080/api/automata/verificar-completo">
+      </div>
     </div>
+    <div class="card" id="cardInfo">
+      <h2 id="infoNombre">—</h2>
+      <div class="metric-grid" id="infoMetrics"></div>
+      <div class="row" style="align-items:flex-start;gap:24px;">
+        <div><p class="note">Estados</p><div id="infoEstados"></div></div>
+        <div><p class="note">Alfabeto</p><div id="infoAlfabeto"></div></div>
+      </div>
+      <div class="sep"></div>
+      <p class="note">Tabla de transiciones δ(q, a)</p>
+      <div class="table-wrap" id="infoTrans"></div>
+    </div>
+  </div>
 
+  <!-- ── 20 CADENAS ── -->
+  <div class="panel" id="panel-pruebas">
     <div class="card">
-
-        <h2 class="section-title">
-            Probar Cadena Manual
-        </h2>
-
-        <div class="setup-section">
-
-            <div style="width:100%;">
-
-    <input
-            type="text"
-            id="cadenaManual"
-            placeholder="Ingrese una cadena"
-    >
-
-    <div id="ejemplosCadena"
-         style="
-            margin-top:10px;
-            font-size:14px;
-            color:#6b7280;
-         ">
-
+      <h2>Verificación experimental — 20 cadenas</h2>
+      <p class="note">Incluye cortas (0–2), medianas (3–5), largas (6+), frontera, y todas las letras repetidas.</p>
+      <div class="row">
+        <button class="btn-primary" onclick="ejecutar20()"><span id="spin20"></span>Ejecutar → backend</button>
+        <span id="status20" style="font-family:var(--mono);font-size:13px;color:var(--muted);"></span>
+      </div>
+      <div class="metric-grid" id="metrics20" style="display:none;"></div>
     </div>
+    <div class="card" id="card20" style="display:none;">
+      <h2>Resultados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Cadena</th><th>Tipo</th><th>AFND</th><th>AFD</th><th>AFD Min</th><th>Equivalencia</th></tr></thead>
+          <tbody id="tbody20"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MANUAL ── -->
+  <div class="panel" id="panel-manual">
+    <div class="card">
+      <h2>Cadena manual</h2>
+      <div class="row">
+        <input type="text" id="cadenaIn" placeholder="Ingrese la cadena a evaluar">
+        <button class="btn-primary" onclick="probarManual()"><span id="spinM"></span>Verificar</button>
+      </div>
+      <p class="note" id="ejemplosM"></p>
+    </div>
+    <div class="card" id="cardManual" style="display:none;">
+      <h2>Resultado</h2>
+      <div class="metric-grid" id="manualMetrics"></div>
+      <p id="manualEquiv" style="font-family:var(--mono);font-size:14px;margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- ── MINIMIZACIÓN ── -->
+  <div class="panel" id="panel-minimizacion">
+    <div class="card">
+      <h2>Tabla de pares </h2>
+      <p class="note">Construida sobre el AFD obtenido por subconjuntos. Los pares no marcados son equivalentes y se fusionan.</p>
+      <button class="btn-primary" onclick="calcMin()">Calcular tabla completa</button>
+    </div>
+    <div id="minOut"></div>
+  </div>
 
 </div>
-
-            <button onclick="probarCadenaManual()">
-                Verificar Cadena
-            </button>
-
-        </div>
-
-        <div id="resultadoManual">
-
-        </div>
-
-    </div>
-
-    <div class="card"
-         id="resultadosArea"
-         style="display:none;">
-
-        <h2 class="section-title">
-            Resultados de las 20 cadenas
-        </h2>
-
-        <div class="table-container">
-
-            <table>
-
-                <thead>
-
-                <tr>
-
-                    <th>#</th>
-
-                    <th>Cadena</th>
-
-                    <th>Tipo</th>
-
-                    <th>AFND</th>
-
-                    <th>AFD</th>
-
-                    <th>AFD Minimizado</th>
-
-                    <th>Equivalencia</th>
-
-                </tr>
-
-                </thead>
-
-                <tbody id="tablaResultados">
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-</div>
-
 <script src="script.js"></script>
-
 </body>
 </html>
